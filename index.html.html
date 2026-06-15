@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditPro — Universal Marketing Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F8FAFC;color:#0F172A}
+svg.ic{display:inline-block;vertical-align:middle;flex-shrink:0}
+
+/* NAV */
+.nav{background:#0F172A;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+.nav-logo{color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.nav-dot{width:9px;height:9px;background:#10B981;border-radius:50%}
+.nav-links{display:flex;gap:2rem}
+.nav-link{color:rgba(255,255,255,0.6);font-size:14px;font-weight:500;cursor:pointer;transition:color .2s;text-decoration:none}
+.nav-link:hover{color:#fff}
+.nav-link.hl{color:#10B981}
+.burger{display:none;color:#fff;cursor:pointer;font-size:24px;background:none;border:none;padding:4px}
+.mob{display:none;background:#0F172A;padding:1rem 2rem;flex-direction:column;gap:1.2rem}
+.mob.open{display:flex}
+.mob a{color:rgba(255,255,255,0.7);font-size:15px;text-decoration:none}
+
+/* HERO */
+.hero{background:#0F172A;padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:350px;height:350px;border-radius:50%;background:rgba(16,185,129,0.07)}
+.hero::after{content:'';position:absolute;bottom:-100px;left:-60px;width:260px;height:260px;border-radius:50%;background:rgba(16,185,129,0.05)}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10B981;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.5px;margin-bottom:1.5rem}
+.hero h1{color:#fff;font-size:clamp(26px,5vw,46px);font-weight:800;line-height:1.2;margin-bottom:1rem}
+.hero h1 span{color:#10B981}
+.hero p{color:rgba(255,255,255,.6);font-size:clamp(14px,2.5vw,17px);max-width:540px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-stats{display:flex;justify-content:center;gap:3rem;margin-bottom:3rem;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat-icon{margin-bottom:6px}
+.hero-stat-num{color:#10B981;font-size:24px;font-weight:800}
+.hero-stat-label{color:rgba(255,255,255,.5);font-size:12px;margin-top:3px}
+.btn-primary{background:#10B981;color:#fff;border:none;padding:15px 34px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:10px}
+.btn-primary:hover{background:#059669;transform:translateY(-2px)}
+
+/* WIZARD */
+.wizard-wrap{padding:2.5rem 1.5rem;max-width:700px;margin:0 auto;display:none}
+.prog-labels{display:flex;justify-content:space-between;margin-bottom:10px}
+.prog-label{font-size:12px;color:#94A3B8;font-weight:500;display:flex;align-items:center;gap:4px}
+.prog-label.active{color:#10B981;font-weight:700}
+.prog-track{height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#10B981,#059669);border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.prog-pct{text-align:right;margin-top:7px;font-size:13px;font-weight:700;color:#10B981}
+.step-title{font-size:21px;font-weight:800;color:#0F172A;margin:1.5rem 0 5px}
+.step-sub{font-size:14px;color:#64748B;margin-bottom:1.4rem}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.opt-card{background:#fff;border:2px solid #E2E8F0;border-radius:14px;padding:1.3rem 1rem;cursor:pointer;transition:all .2s;text-align:center}
+.opt-card:hover{border-color:#10B981;transform:translateY(-2px)}
+.opt-card.sel{border-color:#10B981;background:#F0FDF9}
+.opt-card .card-icon{margin-bottom:10px;display:flex;justify-content:center;align-items:center}
+.opt-card .card-icon svg{stroke:#94A3B8;transition:stroke .2s}
+.opt-card.sel .card-icon svg{stroke:#10B981}
+.opt-card-label{font-size:13px;font-weight:700;color:#0F172A;line-height:1.4}
+.opt-card.sel .opt-card-label{color:#065F46}
+.opt-card-desc{font-size:11px;color:#94A3B8;margin-top:4px}
+.wiz-nav{display:flex;gap:12px;margin-top:1.8rem}
+.btn-back{background:#fff;border:2px solid #E2E8F0;color:#64748B;padding:13px 24px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s}
+.btn-back:hover{border-color:#94A3B8}
+.btn-next{background:#0F172A;color:#fff;border:none;padding:13px 28px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;flex:1;justify-content:center}
+.btn-next:hover{background:#1E293B}
+.btn-next:disabled{background:#CBD5E1;cursor:not-allowed}
+
+/* LOADING */
+.loading-wrap{display:none;padding:4rem 2rem;text-align:center;max-width:700px;margin:0 auto}
+.loading-spinner{width:56px;height:56px;border:4px solid #E2E8F0;border-top-color:#10B981;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 1.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:18px;font-weight:700;color:#0F172A;margin-bottom:8px}
+.loading-sub{font-size:14px;color:#64748B}
+.loading-steps{display:flex;flex-direction:column;gap:10px;margin-top:2rem;text-align:left;max-width:320px;margin-left:auto;margin-right:auto}
+.ls-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#64748B;font-weight:500}
+.ls-dot{width:8px;height:8px;border-radius:50%;background:#E2E8F0;flex-shrink:0;transition:background .3s}
+.ls-dot.done{background:#10B981}
+.ls-dot.active{background:#F59E0B;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* DASHBOARD */
+.dashboard{padding:2rem 1.5rem;max-width:700px;margin:0 auto;display:none}
+.dash-badge{display:inline-flex;align-items:center;gap:6px;background:#ECFDF5;color:#065F46;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:1rem}
+.dash-hdr{text-align:center;margin-bottom:1.5rem}
+.dash-hdr h2{font-size:24px;font-weight:800;color:#0F172A;margin-bottom:5px}
+.dash-hdr p{font-size:14px;color:#64748B}
+.dash-context-badge{display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;color:#1D4ED8;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:1.5rem}
+.score-wrap{display:flex;justify-content:center;margin:1.5rem 0}
+.score-ring{position:relative;width:150px;height:150px}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-num span{font-size:34px;font-weight:800;color:#0F172A;display:block}
+.score-num small{font-size:12px;color:#94A3B8}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.4rem}
+.metric-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px;text-align:center}
+.metric-val{font-size:22px;font-weight:800}
+.metric-label{font-size:11px;color:#94A3B8;margin-top:4px;font-weight:500}
+.m-green .metric-val{color:#10B981}
+.m-amber .metric-val{color:#F59E0B}
+.m-red .metric-val{color:#EF4444}
+.chart-box{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.chart-hdr{font-size:14px;font-weight:700;color:#0F172A;margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+.recs-hdr{font-size:16px;font-weight:800;margin-bottom:1rem;color:#0F172A;display:flex;align-items:center;gap:8px}
+.rec-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start}
+.rec-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ri-g{background:#ECFDF5}.ri-b{background:#EFF6FF}.ri-a{background:#FFFBEB}.ri-r{background:#FEF2F2}
+.rec-ico svg{width:20px;height:20px}
+.ri-g svg{stroke:#10B981}.ri-b svg{stroke:#3B82F6}.ri-a svg{stroke:#F59E0B}.ri-r svg{stroke:#EF4444}
+.rec-content h4{font-size:13px;font-weight:700;color:#0F172A;margin-bottom:4px}
+.rec-content p{font-size:12px;color:#64748B;line-height:1.6}
+.rec-badge{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600;margin-top:6px}
+.rb-h{background:#ECFDF5;color:#065F46}
+.rb-m{background:#FFFBEB;color:#92400E}
+.rb-l{background:#FEF2F2;color:#991B1B}
+.ai-section{background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);border-radius:16px;padding:1.5rem;margin-bottom:1.4rem;color:#fff}
+.ai-section-hdr{font-size:14px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px;color:#10B981}
+.ai-rec-item{font-size:13px;color:rgba(255,255,255,.85);line-height:1.7;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.ai-rec-item:last-child{border-bottom:none;padding-bottom:0}
+.ai-rec-item strong{color:#10B981}
+.ai-loading{font-size:13px;color:rgba(255,255,255,.5);text-align:center;padding:1rem}
+.ai-dots::after{content:'...';animation:dots 1.5s infinite}
+@keyframes dots{0%{content:'.'}33%{content:'..'}66%{content:'...'}}
+.restart-row{display:flex;justify-content:center;gap:12px;margin-top:2rem;padding-bottom:3rem;flex-wrap:wrap}
+.btn-dark{background:#0F172A;color:#fff;border:none;padding:14px 30px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-dark:hover{background:#1E293B}
+.btn-pdf{background:#10B981;color:#fff;border:none;padding:14px 30px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-pdf:hover{background:#059669}
+.btn-pdf:disabled{background:#CBD5E1;cursor:not-allowed}
+
+@media(max-width:640px){
+  .nav-links{display:none}.burger{display:block}
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:3.5rem 1rem 3rem}.hero-stats{gap:1.8rem}
+  .restart-row{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo"><div class="nav-dot"></div>AuditPro</div>
+  <div class="nav-links">
+    <a class="nav-link" href="#">Xususiyatlar</a>
+    <a class="nav-link" href="#">Narxlar</a>
+    <a class="nav-link" href="#">Blog</a>
+    <a class="nav-link hl" href="#">Kirish</a>
+  </div>
+  <button class="burger" onclick="document.getElementById('mob').classList.toggle('open')" aria-label="Menyu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+<div class="mob" id="mob">
+  <a href="#">Xususiyatlar</a><a href="#">Narxlar</a><a href="#">Blog</a>
+  <a href="#" style="color:#10B981">Kirish</a>
+</div>
+
+<section class="hero" id="heroSection">
+  <div class="hero-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    AI-POWERED AUDIT
+  </div>
+  <h1>Biznesingizning <span>Marketing Salomatligi</span>ni Tekshiring</h1>
+  <p>2 daqiqada professional audit — muammolarni aniqlab, o'sish yo'llarini ko'rsating.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="hero-stat-num">1,240+</div><div class="hero-stat-label">Audit o'tkazildi</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+      <div class="hero-stat-num">94%</div><div class="hero-stat-label">Mijoz qoniqishi</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="hero-stat-num">4.9★</div><div class="hero-stat-label">O'rtacha reyting</div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="startAudit()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Auditni Boshlash
+  </button>
+</section>
+
+<div class="wizard-wrap" id="wizardWrap">
+  <div class="prog-labels" id="progLabels"></div>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div class="prog-pct" id="progPct">0%</div>
+  <div id="stepContent"></div>
+  <div class="wiz-nav" id="wizNav"></div>
+</div>
+
+<div class="loading-wrap" id="loadingWrap">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">AI tahlil qilyapti...</div>
+  <div class="loading-sub">Sizning biznesingizga maxsus tavsiyalar tayyorlanmoqda</div>
+  <div class="loading-steps">
+    <div class="ls-item"><div class="ls-dot" id="ld1"></div>Biznes sohasini baholash</div>
+    <div class="ls-item"><div class="ls-dot" id="ld2"></div>Kanallar samaradorligini hisoblash</div>
+    <div class="ls-item"><div class="ls-dot" id="ld3"></div>Muammolar diagnostikasi</div>
+    <div class="ls-item"><div class="ls-dot" id="ld4"></div>AI tavsiyalar yaratish</div>
+  </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <div class="dash-hdr">
+    <div class="dash-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Audit yakunlandi
+    </div>
+    <h2>Sizning Marketing Auditingiz</h2>
+    <p id="dashSubtitle">AI tomonidan shaxsiy tahlil tayyorlandi</p>
+    <div class="dash-context-badge" id="dashContextBadge" style="margin-top:10px"></div>
+  </div>
+  <div class="score-wrap">
+    <div class="score-ring">
+      <canvas id="scoreChart" width="150" height="150"></canvas>
+      <div class="score-num"><span id="scoreNum">0%</span><small>Marketing Ball</small></div>
+    </div>
+  </div>
+  <div class="metrics-row" id="metricsRow"></div>
+  <div class="chart-box">
+    <div class="chart-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Marketing Yo'nalishlari Tahlili
+    </div>
+    <div style="position:relative;height:220px"><canvas id="barChart"></canvas></div>
+  </div>
+  <div class="recs-hdr">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Asosiy Tavsiyalar
+  </div>
+  <div id="recsContainer"></div>
+
+  <div class="ai-section">
+    <div class="ai-section-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0110 10 10 10 0 01-10 10A10 10 0 012 12 10 10 0 0112 2"/><path d="M12 6v6l4 2"/></svg>
+      AI Chuqur Tahlil
+    </div>
+    <div id="aiDeepAnalysis"><div class="ai-loading">AI tahlil qilyapti<span class="ai-dots"></span></div></div>
+  </div>
+
+  <div class="restart-row">
+    <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      PDF Yuklab Olish
+    </button>
+    <button class="btn-dark" onclick="restartAudit()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      Yangi Audit
+    </button>
+  </div>
+</div>
+
+<script>
+// ===================== ICONS =====================
+const ICONS = {
+  building:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 22V12h6v10"/><path d="M8 7h.01M12 7h.01M16 7h.01"/></svg>`,
+  briefcase:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="12"/><path d="M2 12h20"/></svg>`,
+  cart:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61l1.38-7.39H6"/></svg>`,
+  hammer:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12l-8.5 8.5a2.12 2.12 0 01-3-3L12 9"/><path d="M17.64 15L22 10.64"/><path d="M20.91 11.7L19.6 13l-5.31-5.29 1.32-1.28a4 4 0 015.3 5.97z"/></svg>`,
+  school:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+  instagram:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`,
+  telegram:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>`,
+  globe:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>`,
+  mute:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 005.12 2.12M15 9.34V4a3 3 0 00-5.94-.6"/><path d="M17 16.95A7 7 0 015 12v-2m14 0v2a7 7 0 01-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+  userminus:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`,
+  eyeoff:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
+  trenddown:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`,
+  repeat:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>`,
+  person:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  people:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+  office:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>`,
+  solo:`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4.418 0-8 1.79-8 4v1h16v-1c0-2.21-3.582-4-8-4z"/></svg>`
+};
+const SEL_COLOR = '#10B981';
+function iconSel(svgStr){ return svgStr.replace(/stroke="#94A3B8"/g, `stroke="${SEL_COLOR}"`); }
+
+// ===================== STEPS =====================
+const steps = [
+  { title:"Biznes sohasini tanlang", sub:"Faoliyat turini belgilasangiz, auditingiz aniqroq bo'ladi.", options:[
+    {key:'building', label:"Ishlab chiqarish", desc:"Zavod, ustaxona"},
+    {key:'briefcase', label:"Xizmat ko'rsatish", desc:"Sog'liqchi, yurist..."},
+    {key:'cart', label:"Onlayn do'kon", desc:"E-commerce, shop"},
+    {key:'hammer', label:"Qurilish / Hozmag", desc:"Quruvchi, dizayner"},
+    {key:'school', label:"Ta'lim", desc:"Kurs, maktab"}
+  ]},
+  { title:"Marketing kanallaringizni belgilang", sub:"Hozir qaysi kanallardan foydalanasiz?", options:[
+    {key:'instagram', label:"Instagram", desc:"Post, Reels, Story"},
+    {key:'telegram', label:"Telegram", desc:"Kanal yoki guruh"},
+    {key:'globe', label:"Sayt / SEO", desc:"Google qidiruvi"},
+    {key:'mute', label:"Reklama yo'q", desc:"Og'zaki tarqatish"}
+  ]},
+  { title:"Asosiy muammoni tanlang", sub:"Eng ko'p qaysi soha qiynamoqda?", options:[
+    {key:'userminus', label:"Mijoz kam", desc:"Yangi buyurtmalar yo'q"},
+    {key:'eyeoff', label:"Brend tanilmagan", desc:"Eshitishmaydi"},
+    {key:'trenddown', label:"Sotuv sust", desc:"Konversiya past"},
+    {key:'repeat', label:"Qaytuvchi yo'q", desc:"Bir martali xaridorlar"}
+  ]},
+  { title:"Byudjet va jamoa hajmi", sub:"Bu audit chuqurligini aniqlaydi.", options:[
+    {key:'person', label:"Kichik", desc:"1–3 kishi, kam byudjet"},
+    {key:'people', label:"O'rtacha", desc:"4–15 kishi"},
+    {key:'office', label:"Katta", desc:"15+ kishi, ko'p byudjet"},
+    {key:'solo', label:"Yakka tadbirkor", desc:"Faqat o'zim"}
+  ]}
+];
+const stepNames = ["Soha","Kanallar","Muammo","Byudjet"];
+let cur = 0, sel = [null,null,null,null];
+let auditResult = null;
+let aiText = '';
+
+const ARROW_L = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
+const ARROW_R = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+const CHECK   = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+// ===================== SCORING ENGINE =====================
+function calcScore(selections) {
+  // selections: [soha_idx, kanal_idx, muammo_idx, byudjet_idx]
+  const [soha, kanal, muammo, byudjet] = selections;
+
+  // Base scores per sector (some sectors are naturally more digital-ready)
+  const sohaBase = [55, 60, 70, 45, 65]; // production, service, ecommerce, construction, education
+
+  // Channel bonus
+  const kanalBonus = [15, 12, 20, -5]; // instagram, telegram, seo/web, no channel
+
+  // Problem penalty (some problems indicate deeper structural issues)
+  const muammoPenalty = [10, 15, 20, 8]; // fewer clients, unknown brand, low conversion, no repeat
+
+  // Budget multiplier
+  const byudjetMult = [0.85, 1.0, 1.15, 0.80]; // small, medium, large, solo
+
+  let base = sohaBase[soha] || 60;
+  let bonus = kanalBonus[kanal] || 0;
+  let penalty = muammoPenalty[muammo] || 10;
+  let mult = byudjetMult[byudjet] || 1.0;
+
+  let raw = (base + bonus - penalty) * mult;
+  return Math.min(Math.max(Math.round(raw), 18), 88);
+}
+
+// ===================== METRICS ENGINE =====================
+function calcMetrics(selections) {
+  const [soha, kanal, muammo, byudjet] = selections;
+
+  // Brand strength
+  let brend = 60;
+  if (kanal === 0) brend += 15; // instagram helps brand
+  if (kanal === 3) brend -= 20; // no channel hurts brand
+  if (muammo === 1) brend -= 15; // unknown brand problem
+  if (byudjet === 2) brend += 10; // large budget helps
+  brend = Math.min(Math.max(brend, 15), 92);
+
+  // Channel diversity
+  let kanalScore = 65;
+  if (kanal === 2) kanalScore += 20; // SEO is strong
+  if (kanal === 3) kanalScore = 10; // no channels = very low
+  if (byudjet === 0 || byudjet === 3) kanalScore -= 10;
+  kanalScore = Math.min(Math.max(kanalScore, 8), 90);
+
+  // Conversion
+  let konv = 50;
+  if (muammo === 2) konv -= 20; // conversion is the stated problem
+  if (soha === 2) konv += 10; // ecommerce has better tracking
+  if (kanal === 2) konv += 8;  // SEO brings intent-based traffic
+  if (muammo === 0) konv -= 10; // few clients = conversion issue too
+  konv = Math.min(Math.max(konv, 12), 88);
+
+  return { brend, kanal: kanalScore, konv };
+}
+
+// ===================== CHART DATA ENGINE =====================
+function calcChartData(selections) {
+  const [soha, kanal, muammo, byudjet] = selections;
+
+  // Base values per dimension: SMM, Content, SEO, Reklama, Email
+  let vals = [50, 45, 40, 35, 25];
+
+  // Adjust per channel selected
+  if (kanal === 0) vals[0] += 25; // instagram → SMM up
+  if (kanal === 1) vals[0] += 15; vals[1] += 10; // telegram → SMM, content
+  if (kanal === 2) vals[2] += 30; // web/seo → SEO up
+  if (kanal === 3) { vals[0] -= 20; vals[2] -= 15; vals[3] -= 10; } // no channel → all down
+
+  // Adjust per problem
+  if (muammo === 0) { vals[3] += 10; } // few clients → ads potential
+  if (muammo === 1) { vals[0] += 10; vals[1] += 15; } // unknown brand → content/smm
+  if (muammo === 2) { vals[3] -= 10; vals[2] += 5; } // low conversion → ads not working
+  if (muammo === 3) { vals[4] += 20; } // no repeat → email strong potential
+
+  // Budget effect
+  if (byudjet === 2) vals = vals.map(v => Math.min(v + 10, 95));
+  if (byudjet === 0 || byudjet === 3) vals = vals.map(v => Math.max(v - 8, 5));
+
+  return vals.map(v => Math.min(Math.max(Math.round(v), 5), 95));
+}
+
+// ===================== RECOMMENDATIONS ENGINE =====================
+function generateRecs(selections) {
+  const [soha, kanal, muammo, byudjet] = selections;
+  const sohaNames = ["Ishlab chiqarish", "Xizmat ko'rsatish", "Onlayn do'kon", "Qurilish / Hozmag", "Ta'lim"];
+  const kanalNames = ["Instagram", "Telegram", "Sayt / SEO", "Reklama yo'q"];
+
+  const allRecs = {
+    // Kanal=Instagram
+    instaBase: {
+      title: "Instagram Reels Strategiyasi",
+      desc: "Reels formati algoritmga ko'ra organik yetkazishni 3.2x oshiradi. Haftada 4–5 sifatli video ulashing.",
+      priority: "h", ico: "ri-g",
+      svgPath: `<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>`
+    },
+    instaPaid: {
+      title: "Instagram Targetli Reklama",
+      desc: "Mahalliy auditoriyaga yo'naltirilgan reklama — minimal byudjet bilan maksimal nishon auditoriyaga yetib boring.",
+      priority: "m", ico: "ri-b",
+      svgPath: `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`
+    },
+    // Kanal=Telegram
+    telegramChannel: {
+      title: "Telegram Kanal Strategiyasi",
+      desc: "Telegram kanalida haftada 5–7 marta post — qisqa, foydali kontent mijozlar ishonchini oshiradi.",
+      priority: "h", ico: "ri-g",
+      svgPath: `<path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/>`
+    },
+    telegramBot: {
+      title: "Telegram Bot orqali CRM",
+      desc: "Avtomatik javob boti — mijoz so'rovlarini 24/7 qabul qiladi va leads yo'qotishni 60% kamaytiradi.",
+      priority: "m", ico: "ri-b",
+      svgPath: `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M8 8h8M8 16h5"/>`
+    },
+    // Kanal=SEO
+    seoGmb: {
+      title: "Google My Business Optimallashtirish",
+      desc: "GMB profilni to'ldirish va haftalik postlar — mahalliy qidiruvda birinchi o'ringacha chiqish mumkin.",
+      priority: "h", ico: "ri-g",
+      svgPath: `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`
+    },
+    seoContent: {
+      title: "SEO Kontent Strategiyasi",
+      desc: "Blog yoki maqola formati orqali organik trafik. 3 oyda Google top-10 ga chiqish 40% ehtimol.",
+      priority: "m", ico: "ri-b",
+      svgPath: `<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>`
+    },
+    // Kanal=No channel
+    noChannelStart: {
+      title: "Birinchi Kanal Tanlash",
+      desc: `${sohaNames[soha]} uchun Instagram eng mos boshlang'ich kanal — eng keng auditoriya, eng past kirish narxi.`,
+      priority: "h", ico: "ri-r",
+      svgPath: `<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>`
+    },
+    noChannelContent: {
+      title: "Kontent Kalendari Yaratish",
+      desc: "Oylik kontent rejasi — spontan postlardan 3x ko'p engagement olinadi. Haftada 3 tema belgilang.",
+      priority: "m", ico: "ri-a",
+      svgPath: `<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>`
+    },
+    // Muammo=Mijoz kam
+    leadGen: {
+      title: "Lead Generatsiya Kampaniyasi",
+      desc: "Targetli reklama + landing page + retargeting. To'g'ri sozlanganida 30 kunda leads oqimi 2x oshadi.",
+      priority: "h", ico: "ri-r",
+      svgPath: `<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>`
+    },
+    referral: {
+      title: "Referral Dasturi",
+      desc: "Mavjud mijozlar har bir yangi mijozga chegirma olsa — organik o'sish kanali ochilib, byudjet sarfi kamayadai.",
+      priority: "m", ico: "ri-a",
+      svgPath: `<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/>`
+    },
+    // Muammo=Brend tanilmagan
+    brandContent: {
+      title: "Brand Storytelling Kampaniyasi",
+      desc: "Kompaniya ortidagi hikoya, jamoa va qadriyatlarni ko'rsatish — brend ishonchini 45% oshiradi.",
+      priority: "h", ico: "ri-b",
+      svgPath: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`
+    },
+    pr: {
+      title: "PR va Media Coverage",
+      desc: "Mahalliy media yoki blog maqolalari orqali uchinchi tomon ishonchi — eng arzon brend kuchaytirgich.",
+      priority: "m", ico: "ri-a",
+      svgPath: `<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81"/>`
+    },
+    // Muammo=Sotuv sust
+    conversionLanding: {
+      title: "Konversiya Optimizatsiyasi",
+      desc: "Landing page A/B test — zaif tugma matni yoki murakkab forma tufayli 70% foydalanuvchi tark etadi.",
+      priority: "h", ico: "ri-r",
+      svgPath: `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>`
+    },
+    socialProof: {
+      title: "Social Proof Kuchaytirish",
+      desc: "Mijoz sharhlari, oldin-keyin fotolar va natijalar — sotuvni o'rtacha 35% oshiradi.",
+      priority: "m", ico: "ri-g",
+      svgPath: `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`
+    },
+    // Muammo=Qaytuvchi yo'q
+    emailRetention: {
+      title: "Email / WhatsApp Retention",
+      desc: "Mavjud mijozlarga oylik xabar — qaytuvchi mijoz yangi mijozga qaraganda 5x arzonroq.",
+      priority: "h", ico: "ri-b",
+      svgPath: `<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/>`
+    },
+    loyaltyProgram: {
+      title: "Sodiqlik Dasturi",
+      desc: "Balllar tizimi yoki VIP chegirmalar — qaytuvchi mijozlar ulushi 20-40% ga oshadi.",
+      priority: "m", ico: "ri-a",
+      svgPath: `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`
+    },
+    // Budget-specific
+    lowBudgetHack: {
+      title: "0-Byudjet Marketing Taktikalari",
+      desc: "Bepul metodlar: mahalliy guruhlarda faollik, sheriklarla cross-promo, user-generated content.",
+      priority: "m", ico: "ri-a",
+      svgPath: `<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>`
+    },
+    largeBudgetScale: {
+      title: "Multi-kanal Byudjet Taqsimoti",
+      desc: "Katta byudjetda 70/20/10 qoidasi: 70% ishlayotgan kanallarga, 20% sinov, 10% eksperiment.",
+      priority: "m", ico: "ri-b",
+      svgPath: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`
+    }
+  };
+
+  // Logic engine: pick recs based on combination
+  let chosen = [];
+
+  // Channel-based recs (always 1-2)
+  if (kanal === 0) { chosen.push(allRecs.instaBase); chosen.push(allRecs.instaPaid); }
+  else if (kanal === 1) { chosen.push(allRecs.telegramChannel); chosen.push(allRecs.telegramBot); }
+  else if (kanal === 2) { chosen.push(allRecs.seoGmb); chosen.push(allRecs.seoContent); }
+  else if (kanal === 3) { chosen.push(allRecs.noChannelStart); chosen.push(allRecs.noChannelContent); }
+
+  // Problem-based recs (always 1-2)
+  if (muammo === 0) { chosen.push(allRecs.leadGen); chosen.push(allRecs.referral); }
+  else if (muammo === 1) { chosen.push(allRecs.brandContent); chosen.push(allRecs.pr); }
+  else if (muammo === 2) { chosen.push(allRecs.conversionLanding); chosen.push(allRecs.socialProof); }
+  else if (muammo === 3) { chosen.push(allRecs.emailRetention); chosen.push(allRecs.loyaltyProgram); }
+
+  // Budget-specific
+  if (byudjet === 0 || byudjet === 3) chosen.push(allRecs.lowBudgetHack);
+  if (byudjet === 2) chosen.push(allRecs.largeBudgetScale);
+
+  // Deduplicate and limit to 5
+  const seen = new Set();
+  return chosen.filter(r => { if (seen.has(r.title)) return false; seen.add(r.title); return true; }).slice(0, 5);
+}
+
+// ===================== AI PROMPT BUILDER =====================
+function buildAIPrompt(selections) {
+  const [soha, kanal, muammo, byudjet] = selections;
+  const sohaNames = ["Ishlab chiqarish (zavod/ustaxona)", "Xizmat ko'rsatish (sog'liqchi, yurist va boshqalar)", "Onlayn do'kon (e-commerce)", "Qurilish / Hozmag", "Ta'lim (kurs, maktab)"];
+  const kanalNames = ["Instagram", "Telegram", "Sayt / SEO (Google)", "Reklama yo'q (og'zaki tarqatish)"];
+  const muammoNames = ["Yangi mijozlar kam", "Brend tanilmagan", "Sotuv/konversiya sust", "Qaytuvchi mijozlar yo'q"];
+  const byudjetNames = ["Kichik (1–3 kishi, kam byudjet)", "O'rtacha (4–15 kishi)", "Katta (15+ kishi, ko'p byudjet)", "Yakka tadbirkor"];
+
+  return `Sen O'zbekistondagi kichik va o'rta bizneslar uchun ixtisoslashgan marketing eksperti sensen. Quyidagi biznes profili uchun 4 ta aniq, amaliy tavsiya ber:
+
+Biznes profili:
+- Soha: ${sohaNames[soha]}
+- Hozirgi marketing kanali: ${kanalNames[kanal]}
+- Asosiy muammo: ${muammoNames[muammo]}
+- Jamoa/byudjet: ${byudjetNames[byudjet]}
+
+Har bir tavsiyani quyidagi formatda ber:
+**[Tavsiya nomi]**: [Aniq harakat + kutilayotgan natija + muddati]
+
+Tavsiyalar O'zbekiston bozori, iste'molchi xulqi va mahalliy raqobat muhitiga mos bo'lsin. Har biri qisqa (1-2 gap) va darhol amaliy bo'lsin. Jargonsiz, oddiy tilda yoz. Faqat 4 ta tavsiya, ortiq emas.`;
+}
+
+// ===================== WIZARD =====================
+function startAudit(){
+  document.getElementById('heroSection').style.display='none';
+  document.getElementById('wizardWrap').style.display='block';
+  render();
+}
+
+function render(){
+  const s = steps[cur];
+  const pct = Math.round((cur/steps.length)*100);
+  document.getElementById('progLabels').innerHTML = stepNames.map((n,i)=>
+    `<span class="prog-label ${i===cur?'active':''}">${i===cur?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>':''} ${n}</span>`).join('');
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progPct').textContent = pct+'%';
+  const cards = s.options.map((o,i)=>{
+    const isSel = sel[cur]===i;
+    const icHtml = isSel ? iconSel(ICONS[o.key]) : ICONS[o.key];
+    return `<div class="opt-card ${isSel?'sel':''}" onclick="pick(${i})">
+      <div class="card-icon">${icHtml}</div>
+      <div class="opt-card-label">${o.label}</div>
+      <div class="opt-card-desc">${o.desc}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('stepContent').innerHTML =
+    `<div class="step-title">${s.title}</div><div class="step-sub">${s.sub}</div><div class="cards-grid">${cards}</div>`;
+  const isLast = cur===steps.length-1;
+  const dis = sel[cur]===null?'disabled':'';
+  document.getElementById('wizNav').innerHTML =
+    (cur>0?`<button class="btn-back" onclick="back()">${ARROW_L} Orqaga</button>`:'') +
+    `<button class="btn-next" onclick="nextStep()" ${dis}>${isLast?CHECK+' Yakunlash':'Keyingisi '+ARROW_R}</button>`;
+}
+
+function pick(i){ sel[cur]=i; render(); }
+function nextStep(){ if(sel[cur]===null)return; if(cur<steps.length-1){cur++;render();}else showLoading(); }
+function back(){ if(cur>0){ cur--; render(); } }
+
+// ===================== LOADING ANIMATION =====================
+function showLoading(){
+  document.getElementById('wizardWrap').style.display='none';
+  document.getElementById('loadingWrap').style.display='block';
+  const dots = ['ld1','ld2','ld3','ld4'];
+  dots.forEach(d => { document.getElementById(d).className='ls-dot'; });
+  let i = 0;
+  const iv = setInterval(()=>{
+    if(i>0) document.getElementById(dots[i-1]).className='ls-dot done';
+    if(i<dots.length) document.getElementById(dots[i]).className='ls-dot active';
+    i++;
+    if(i>dots.length){ clearInterval(iv); showDash(); }
+  }, 700);
+}
+
+// ===================== DASHBOARD =====================
+function showDash(){
+  document.getElementById('loadingWrap').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+
+  const s = sel;
+  const score = calcScore(s);
+  const metrics = calcMetrics(s);
+  const chartVals = calcChartData(s);
+  const recs = generateRecs(s);
+
+  // Context badge
+  const sohaNames = ["Ishlab chiqarish","Xizmat","Onlayn do'kon","Qurilish","Ta'lim"];
+  const kanalNames = ["Instagram","Telegram","SEO/Sayt","Reklama yo'q"];
+  document.getElementById('dashContextBadge').innerHTML =
+    `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+     ${sohaNames[s[0]]} · ${kanalNames[s[1]]} · AI Tahlil`;
+
+  // Metrics
+  const mColor = v => v>=65?'m-green':v>=40?'m-amber':'m-red';
+  document.getElementById('metricsRow').innerHTML = `
+    <div class="metric-card ${mColor(metrics.brend)}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <div class="metric-val">${metrics.brend}%</div><div class="metric-label">Brend kuchi</div>
+    </div>
+    <div class="metric-card ${mColor(metrics.kanal)}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/><path d="M3.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3"/></svg>
+      <div class="metric-val">${metrics.kanal}%</div><div class="metric-label">Kanallar</div>
+    </div>
+    <div class="metric-card ${mColor(metrics.konv)}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <div class="metric-val">${metrics.konv}%</div><div class="metric-label">Konversiya</div>
+    </div>`;
+
+  // Recs
+  const pLabels = {h:'Yuqori ustuvorlik', m:"O'rtacha ustuvorlik", l:'Muhim muammo'};
+  const pClasses = {h:'rb-h', m:'rb-m', l:'rb-l'};
+  document.getElementById('recsContainer').innerHTML = recs.map(r=>`
+    <div class="rec-card">
+      <div class="rec-ico ${r.ico}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${r.svgPath}</svg></div>
+      <div class="rec-content">
+        <h4>${r.title}</h4>
+        <p>${r.desc}</p>
+        <span class="rec-badge ${pClasses[r.priority]}">${pLabels[r.priority]}</span>
+      </div>
+    </div>`).join('');
+
+  animScore(score);
+  drawCharts(score, chartVals);
+
+  // Store for PDF
+  auditResult = { score, metrics, chartVals, recs, sel: [...s] };
+
+  // Call AI
+  callAI(buildAIPrompt(s));
+}
+
+// ===================== SMART LOCAL AI ENGINE =====================
+function generateSmartAnalysis(selections) {
+  const [soha, kanal, muammo, byudjet] = selections;
+
+  const sohaNames = ["Ishlab chiqarish", "Xizmat ko'rsatish", "Onlayn do'kon", "Qurilish va ta'mirlash", "Ta'lim"];
+  const kanalNames = ["Instagram", "Telegram", "Sayt va SEO", "marketing kanallari yo'q"];
+  const muammoNames = ["yangi mijozlar kam kelishi", "brendning tanilmasligi", "sotuvlar va konversiya pasayishi", "mijozlarning qaytib kelmasligi"];
+  const byudjetNames = ["kichik jamoa va cheklangan byudjet", "o'rta hajmdagi jamoa", "katta jamoa va keng byudjet", "yakka tadbirkor"];
+
+  const soha_ = sohaNames[soha];
+  const kanal_ = kanalNames[kanal];
+  const muammo_ = muammoNames[muammo];
+  const byudjet_ = byudjetNames[byudjet];
+
+  // Diagnosis block — unique per problem
+  const diagnosis = [
+    `${soha_} sohasida yangi mijozlar oqimi ko'pincha raqobatchilar bilan to'g'ridan-to'g'ri taqqoslash orqali yo'qoladi. Asosiy muammo — qidiruv natijalarida ko'rinmaslik va og'zaki tavsiyaga haddan ortiq bog'liqlik.`,
+    `${soha_} sohasida brend ongliligining pastligi aksariyat hollarda izchil vizual uslub va kommunikatsiya yo'qligidan kelib chiqadi. Potentsial mijozlar siz haqingizda biladigan joyga ega emas.`,
+    `${soha_} sohasida konversiya muammosi odatda ikki nuqtada yuzaga keladi: noto'g'ri auditoriyaga yetib borish yoki taklif (offer) raqobatbardosh emaslik. Har ikkisini alohida tekshirish zarur.`,
+    `${soha_} sohasida mijozlarning qaytib kelmasligi ko'pincha sotuvdan keyingi aloqa yo'qligi bilan bog'liq. Xaridor xarid qilib, so'ng unutiladi — bu eng qimmat xato.`
+  ][muammo];
+
+  // Channel insight — unique per channel
+  const channelInsight = [
+    `Instagram orqali ${soha_} auditoriyasiga yetib borish uchun faqat mahsulot/xizmat emas, jarayon va natijani ko'rsatish ishlaydi. "Kulisalar ortida" kontent eng yuqori organik yetkazishni ta'minlaydi.`,
+    `Telegram kanali ${soha_} uchun juda kuchli vosita, lekin faqat bir tomonlama e'lonlar bilan emas — savol-javob, so'rovnomalar va ekskluziv kontent bilan faollashtirish kerak.`,
+    `SEO va sayt orqali ${soha_} sohasida mahalliy qidiruv so'zlari (masalan, "Toshkentda [xizmat]") ni nishonga olish — raqobatchilarsiz trafik olishning eng barqaror usuli.`,
+    `Hozircha rasmiy marketing kanali yo'qligi — bu aslida imkoniyat. Raqobatchilar allaqachon bor bo'lgan joyda emas, balki ular yo'q kanalda birinchi bo'lib joylashish katta ustunlik beradi.`
+  ][kanal];
+
+  // Action plan — unique per budget+problem combo
+  const actions = {
+    // [muammo][byudjet]
+    0: [
+      "**1-hafta**: Eng yaxshi 3 ta eski mijozni toping va ulardan video sharh oling — bu bepul, ammo leads generatsiyasi uchun eng kuchli vosita.\n**2-hafta**: Bir raqobatchingizni tahlil qiling: qaysi kanal, qanday takliflari bor. Farqingizni aniqlang.\n**3-4 hafta**: Bitta kanalda 30 kunlik sinov kampaniyasi o'tkazing, natijani o'lchang.",
+      "**Darhol**: Targetli reklama uchun A/B test qiling — 2 xil kreativ, 2 xil matn. Hafta davomida g'olibni aniqlang.\n**15 kun ichida**: Referral dasturi boshlang — har bir yangi mijoz uchun mavjud mijozga bonus bering.\n**Oy oxiriga**: Lead magnet yarating (bepul konsultatsiya, chek-list, hisob-kitob) va reklama bilan tarqating.",
+      "**Hoziroq**: Marketing dashboardi yarating — har kanal uchun leads, konversiya, CAC ko'rsatkichlari.\n**2 hafta**: Har bir kanal bo'yicha alohida mas'ul tayinlang va haftalik hisobot tizimini joriy qiling.\n**Oy ichida**: CRM tizimi ulang va barcha leads avtomatik kuzatilsin.",
+      "**Bugun**: Mavjud mijozlar ro'yxatini tuzing (hatto qog'ozda bo'lsa ham) — bu sizning eng qimmatli aktivingiz.\n**Shu hafta**: Ulardan bittasiga qo'ng'iroq qiling va tavsiya so'rang — bu nol xarajatda yangi mijoz demak.\n**Bu oy**: Bitta ijtimoiy tarmoqda kundalik faollik boshlang."
+    ],
+    1: [
+      "**1-qadam**: Kompaniyangiz nomini Google'da qidiring — natijalar nima ko'rsatadi? Shu asosda brend auditini boshlang.\n**2-qadam**: Barcha platformalarda bir xil rasm, rang va matn uslubi joriy qiling — izchillik brend ongliligini 40% oshiradi.\n**3-qadam**: Mijozlar sharhlari va muvaffaqiyat hikoyalarini haftada kamida 2 marta ulashing.",
+      "**Kontent strategiyasi**: Haftada 3 ta kontent ustuni belgilang (masalan: natijalar, jarayon, mijoz hikoyalari). Barcha postlar shu 3 ustun atrofida bo'lsin.\n**PR**: Mahalliy bloggerlar yoki media bilan maqola/intervyu rejalashtiring — uchinchi tomon tavsiyasi brend ishonchini 2x oshiradi.\n**Vizual identitet**: Professional logo va brand kit yarating — bir martalik xarajat, uzoq muddatli foyda.",
+      "**Brand book**: Dizayner yollab to'liq brand identity yarating — logo variatsiyalari, rang paleti, tipografiya.\n**PR kampaniyasi**: Media da'vatlar, sanoat tadbirlarda ishtirok, award nominatsiyalari.\n**Influencer**: Niche mikro-influenserlar bilan 3 oylik hamkorlik shartnomasi tuzing.",
+      "**Shaxsiy brend**: Sizning nomingiz = kompaniya brendi. LinkedIn yoki Telegram'da mutaxassis sifatida kundalik fikrlaringizni ulashing.\n**Bepul PR**: Mahalliy guruhlarda ekspert maslahatlar bering — bu eng tez brend qurish usuli.\n**Vizual**: Canva bilan professional dizayn shablonlari yarating va izchil foydalaning."
+    ],
+    2: [
+      "**Landing page audit**: Har 10 tashrif uchun nechta ariza keladi? 1-2 bo'lsa — katta muammo. Tugma matni, zagolovok va taklifni o'zgartiring.\n**Offer kuchaytiring**: Raqobatchilardan nimasi bilan farq qilasiz? Agar javob yo'q bo'lsa — bu konversiyangizni o'ldiradi.\n**Social proof**: Har sahifaga kamida 3 ta real mijoz sharhi qo'shing — bu yagona eng tez konversiya oshiruvchi vosita.",
+      "**A/B testing**: Har haftada bitta element sinang — zagolovok, rang, narx ko'rsatish usuli. 4 haftada 4 o'zgarish.\n**Retargeting**: Saytingizga kelgan lekin xarid qilmaganlar uchun maxsus reklama sozlang — bu eng arzon leads.\n**Checkout soddalash**: Agar ariza shakli 3 dan ortiq maydon bo'lsa — qisqartiring. Har qo'shimcha maydon konversiyani 11% kamaytiradi.",
+      "**CRO mutaxassisi**: Konversiya optimallashtirish bo'yicha audit buyurtma bering — professional ko'z bilan muammoni 1 kunda topadi.\n**Heatmap**: Hotjar yoki Microsoft Clarity o'rnating — foydalanuvchilar sahifada qayerda to'xtab qolishini ko'ring.\n**Funnel avtomatizatsiya**: HubSpot yoki AmoCRM orqali har bosqichda avtomatik follow-up sozlang.",
+      "**Eng oddiy test**: Taklifingizni 3 do'stingizga aytib bering — agar ular darhol tushunmasa, xabar noto'g'ri. Qayta yozing.\n**Narx psixologiyasi**: Narxni '500,000 so'm' o'rniga '499,000 so'm' qiling — bu kichik o'zgarish konversiyaga ta'sir qiladi.\n**Qo'ng'iroq qiling**: Ariza qoldirgan lekin xarid qilmagan mijozlarga 24 soat ichida qo'ng'iroq — bu yagona eng tez natija beruvchi harakat."
+    ],
+    3: [
+      "**Mijoz ro'yxati**: Oxirgi 6 oyda xarid qilgan barcha mijozlarni Excel'ga kiriting. Bu sizning eng qimmatli aktivingiz.\n**Birinchi xabar**: Ularning har biriga individual (shablondan emas, jonli) xabar yozing. Savol bering, taklif emas.\n**Bonus tizimi**: Ikkinchi xarid uchun chegirma yoki sovg'a e'lon qiling — oddiy, lekin ishlaydi.",
+      "**Email yoki WhatsApp list**: Barcha mijozlardan ruxsat olib, oylik xabarnoma boshlang — yangiliklar, maslahatlar, maxsus takliflar.\n**Loyalty dasturi**: Balllar yoki kartochka tizimi joriy qiling — bu qaytishni o'rtacha 35% oshiradi.\n**Tug'ilgan kun**: Mijozlar tug'ilgan kunida avtomatik tabrik + 10% chegirma — bu eng yuqori ochilish darajali xabar.",
+      "**CRM + Avtomatizatsiya**: Xariddan 30/60/90 kun keyin avtomatik follow-up ketma-ketligi sozlang.\n**VIP segment**: Eng ko'p xarid qilgan 20% mijozni ajrating va ularga maxsus munosabat ko'rsating.\n**NPS so'rovi**: Har xariddan keyin 1 savollik so'rovnoma yuboring — bu ham aloqa, ham ma'lumot.",
+      "**Daftarcha**: Barcha mijozlarning telefoni va oxirgi xarid sanasini yozing. Hoziroq.\n**Qo'ng'iroq qiling**: 3 oydan ko'p xarid qilmagan mijozlarga bugun qo'ng'iroq — 'Hammasi yaxshimi?' deb so'rang.\n**Oddiy bonus**: Ikkinchi xarid uchun kichik sovg'a va'da qiling — bu xarajat emas, investitsiya."
+    ]
+  };
+
+  const actionPlan = actions[muammo][byudjet];
+
+  // Final tip — unique per soha
+  const sohaTip = [
+    `Ishlab chiqarish sohasida kontent marketing — zavodga borganday his beruvchi "jarayon" videolari — eng kam raqobatli va eng yuqori ishonch yaratuvchi format.`,
+    `Xizmat ko'rsatishda "natija oldin-keyin" formati — mijoz muammosi va yechimi — ayniqsa kuchli. Ruxsatnoma bilan real holatlarni ko'rsating.`,
+    `Onlayn do'konda abandoned cart (savatga qo'shib, xarid qilmagan) foydalanuvchilarga 1 soat ichida xabar yuborish — bu funksiya ko'pchilik platforma da mavjud va konversiyani 15-20% oshiradi.`,
+    `Qurilish va ta'mirlash sohasida "ish jarayoni" video va fotolar — asosiy trust signal. Potentsial mijoz sifat haqida so'z emas, ko'z bilan ko'rishni xohlaydi.`,
+    `Ta'lim sohasida bepul "demo dars" yoki "tekshiruv" taklifi — to'lovli dasturga konversiyaning eng kuchli katalizatori. Pul to'lashdan oldin qiymat his etishi kerak.`
+  ][soha];
+
+  return `**Holat tashxisi**\n${diagnosis}\n\n**${kanal_} bo'yicha tahlil**\n${channelInsight}\n\n**Amaliy harakat rejasi (${byudjet_} uchun)**\n${actionPlan}\n\n**${soha_} sohasiga xos maslahat**\n${sohaTip}`;
+}
+
+function callAI(prompt) {
+  // Simulate brief processing delay for UX
+  setTimeout(() => {
+    const text = generateSmartAnalysis(auditResult.sel);
+    aiText = text;
+    renderAIText(text);
+    document.getElementById('pdfBtn').disabled = false;
+  }, 1200);
+}
+
+function renderAIText(text) {
+  // Parse bold items
+  const html = text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .split('\n')
+    .filter(l => l.trim())
+    .map(l => `<div class="ai-rec-item">${l}</div>`)
+    .join('');
+  document.getElementById('aiDeepAnalysis').innerHTML = html || `<div class="ai-loading">Tavsiyalar topilmadi.</div>`;
+}
+
+// ===================== CHARTS =====================
+let scoreChartInst = null, barChartInst = null;
+
+function animScore(t){
+  let n=0; const el=document.getElementById('scoreNum');
+  const iv=setInterval(()=>{ n++; el.textContent=n+'%'; if(n>=t)clearInterval(iv); },18);
+}
+
+function drawCharts(score, chartVals){
+  if (scoreChartInst) { scoreChartInst.destroy(); }
+  if (barChartInst) { barChartInst.destroy(); }
+
+  const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+  const rem = 100 - score;
+  const scoreColor = score >= 65 ? '#10B981' : score >= 40 ? '#F59E0B' : '#EF4444';
+  scoreChartInst = new Chart(scoreCtx,{
+    type:'doughnut',
+    data:{datasets:[{data:[score, rem],backgroundColor:[scoreColor,'#E2E8F0'],borderWidth:0}]},
+    options:{cutout:'76%',responsive:false,plugins:{legend:{display:false},tooltip:{enabled:false}}}
+  });
+
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  barChartInst = new Chart(barCtx,{
+    type:'bar',
+    data:{
+      labels:['SMM','Kontent','SEO','Reklama','Email'],
+      datasets:[{
+        data: chartVals,
+        backgroundColor:['#10B981','#34D399','#6EE7B7','#A7F3D0','#D1FAE5'],
+        borderRadius:7,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false}},y:{max:100,grid:{color:'rgba(0,0,0,0.05)'}}}
+    }
+  });
+}
+
+// ===================== PDF =====================
+async function downloadPDF(){
+  const btn = document.getElementById('pdfBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0110 10 10 10 0 01-10 10A10 10 0 012 12 10 10 0 0112 2"/><path d="M12 6v6l4 2"/></svg> Tayyorlanmoqda...`;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+
+    const sohaNames = ["Ishlab chiqarish","Xizmat ko'rsatish","Onlayn do'kon","Qurilish","Ta'lim"];
+    const kanalNames = ["Instagram","Telegram","SEO/Sayt","Reklama yo'q"];
+    const muammoNames = ["Mijoz kam","Brend tanilmagan","Sotuv sust","Qaytuvchi yo'q"];
+    const byudjetNames = ["Kichik","O'rtacha","Katta","Yakka tadbirkor"];
+    const pLabel = {h:"Yuqori ustuvorlik", m:"O'rtacha ustuvorlik", l:"Muhim muammo"};
+
+    const s = auditResult.sel;
+    const score = auditResult.score;
+    const metrics = auditResult.metrics;
+    const recs = auditResult.recs;
+    const date = new Date().toLocaleDateString('uz-UZ');
+
+    // Colors
+    const GREEN = [16,185,129];
+    const DARK = [15,23,42];
+    const GRAY = [100,116,139];
+    const LIGHT = [226,232,240];
+
+    // Header background
+    doc.setFillColor(...DARK);
+    doc.rect(0, 0, 210, 45, 'F');
+
+    // Logo dot
+    doc.setFillColor(...GREEN);
+    doc.circle(18, 20, 3, 'F');
+
+    // Title
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica','bold');
+    doc.text('AuditPro', 25, 22);
+
+    doc.setFontSize(9);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(...GREEN);
+    doc.text('MARKETING AUDIT HISOBOTI', 25, 30);
+
+    doc.setTextColor(150,150,150);
+    doc.text(date, 170, 22);
+
+    // Score circle (text-based)
+    doc.setFillColor(...GREEN);
+    doc.circle(180, 22, 12, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(11);
+    doc.setFont('helvetica','bold');
+    doc.text(score+'%', 180, 26, {align:'center'});
+
+    let y = 55;
+
+    // Business profile box
+    doc.setFillColor(248,250,252);
+    doc.setDrawColor(...LIGHT);
+    doc.roundedRect(14, y, 182, 28, 3, 3, 'FD');
+    doc.setTextColor(...DARK);
+    doc.setFontSize(9);
+    doc.setFont('helvetica','bold');
+    doc.text('BIZNES PROFILI', 20, y+8);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(...GRAY);
+    doc.text(`Soha: ${sohaNames[s[0]]}`, 20, y+16);
+    doc.text(`Kanal: ${kanalNames[s[1]]}`, 80, y+16);
+    doc.text(`Muammo: ${muammoNames[s[2]]}`, 20, y+23);
+    doc.text(`Byudjet: ${byudjetNames[s[3]]}`, 80, y+23);
+    y += 36;
+
+    // Metrics
+    doc.setTextColor(...DARK);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text('METRIKALAR', 14, y);
+    y += 7;
+
+    const metricData = [
+      {label:'Brend kuchi', val:metrics.brend},
+      {label:'Kanallar', val:metrics.kanal},
+      {label:'Konversiya', val:metrics.konv}
+    ];
+    const mW = 56, mGap = 7;
+    metricData.forEach((m, i) => {
+      const mx = 14 + i*(mW+mGap);
+      const color = m.val >= 65 ? [16,185,129] : m.val >= 40 ? [245,158,11] : [239,68,68];
+      doc.setFillColor(248,250,252);
+      doc.setDrawColor(...LIGHT);
+      doc.roundedRect(mx, y, mW, 22, 3, 3, 'FD');
+      doc.setFontSize(16);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...color);
+      doc.text(m.val+'%', mx+mW/2, y+13, {align:'center'});
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(...GRAY);
+      doc.text(m.label, mx+mW/2, y+20, {align:'center'});
+    });
+    y += 32;
+
+    // Recommendations
+    doc.setTextColor(...DARK);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text('TAVSIYALAR', 14, y);
+    y += 7;
+
+    recs.forEach((r, idx) => {
+      if (y > 240) { doc.addPage(); y = 20; }
+      const prioColor = r.priority==='h' ? [16,185,129] : r.priority==='m' ? [245,158,11] : [239,68,68];
+      doc.setFillColor(248,250,252);
+      doc.setDrawColor(...LIGHT);
+      doc.roundedRect(14, y, 182, 24, 3, 3, 'FD');
+
+      // Priority dot
+      doc.setFillColor(...prioColor);
+      doc.circle(21, y+8, 2.5, 'F');
+
+      doc.setTextColor(...DARK);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(10);
+      doc.text(r.title, 27, y+9);
+
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...GRAY);
+      const descLines = doc.splitTextToSize(r.desc, 155);
+      doc.text(descLines[0], 27, y+16);
+      if (descLines[1]) doc.text(descLines[1], 27, y+21);
+
+      // Priority badge
+      doc.setFontSize(7);
+      doc.setTextColor(...prioColor);
+      doc.text(pLabel[r.priority], 170, y+9, {align:'right'});
+
+      y += 28;
+    });
+
+    // AI Analysis
+    if (aiText) {
+      if (y > 200) { doc.addPage(); y = 20; }
+      y += 4;
+      doc.setFillColor(...DARK);
+      doc.roundedRect(14, y, 182, 8, 2, 2, 'F');
+      doc.setTextColor(...GREEN);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(9);
+      doc.text('AI CHUQUR TAHLIL', 20, y+5.5);
+      y += 14;
+
+      const cleanText = aiText.replace(/\*\*/g,'').replace(/\*/g,'');
+      const lines = doc.splitTextToSize(cleanText, 178);
+      doc.setTextColor(...DARK);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8.5);
+      lines.forEach(line => {
+        if (y > 270) { doc.addPage(); y = 20; }
+        doc.text(line, 16, y);
+        y += 5.5;
+      });
+    }
+
+    // Footer
+    doc.setFillColor(...DARK);
+    doc.rect(0, 285, 210, 12, 'F');
+    doc.setTextColor(150,150,150);
+    doc.setFontSize(7);
+    doc.setFont('helvetica','normal');
+    doc.text('AuditPro — AI Marketing Audit Platform', 14, 292);
+    doc.text(`Sana: ${date}`, 196, 292, {align:'right'});
+
+    doc.save(`AuditPro-Hisobot-${date}.pdf`);
+  } catch(e) {
+    alert('PDF yuklab olishda xatolik: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> PDF Yuklab Olish`;
+}
+
+// ===================== RESTART =====================
+function restartAudit(){
+  cur=0; sel=[null,null,null,null]; auditResult=null; aiText='';
+  if(scoreChartInst){scoreChartInst.destroy();scoreChartInst=null;}
+  if(barChartInst){barChartInst.destroy();barChartInst=null;}
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('heroSection').style.display='block';
+}
+</script>
+</body>
+</html>
